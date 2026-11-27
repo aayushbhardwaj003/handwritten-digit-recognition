@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handwritten Digit Recognition — Deep Learning Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-primary"></div>
+    <div class="glow glow-secondary"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="4" />
+            <path d="M9 8h6M12 8v8M9 16h6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">DigitAI</span>
+          <span class="brand-sub">MNIST Neural Studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#recognize" class="nav-link">Recognize Digit</a>
+        <a href="#performance" class="nav-link">Model Performance</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="status-pill" id="modelStatusPill" title="Backend model status">
+          <span class="status-dot"></span>
+          <span class="status-text">Checking model...</span>
+        </div>
+        <button
+          class="mobile-menu-btn"
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Home Section -->
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-badge">
+            <span class="pulse-dot"></span>
+            Powered by TensorFlow/Keras MLP &amp; Official MNIST
+          </div>
+          <h1 class="hero-title">Handwritten Digit Recognition</h1>
+          <p class="hero-description">
+            An interactive deep learning web application that classifies handwritten numbers up to
+            6 digits in real time. Draw naturally on the wide canvas, inspect each normalized 28×28
+            neural input, and compare our Multi-Layer Perceptron against SVM and KNN baselines.
+          </p>
+          <div class="hero-cta">
+            <a href="#recognize" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+              </svg>
+              Start Recognizing
+            </a>
+            <a href="#performance" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18" stroke-linecap="round" />
+                <path d="M7 15l4-4 4 3 5-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Model Benchmarks
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stats-grid" id="heroStatsGrid">
+          <div class="stat-card">
+            <span class="stat-label">Primary Architecture</span>
+            <strong class="stat-value">MLP Network</strong>
+            <span class="stat-meta">784 → 768 → 384 → 192 → 10</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">MLP Test Accuracy</span>
+            <strong class="stat-value accent-cyan" id="heroMlpAcc">—</strong>
+            <span class="stat-meta">10,000 MNIST test images</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Multi-Digit Support</span>
+            <strong class="stat-value">1–6 Digits</strong>
+            <span class="stat-meta">Auto-segmented &amp; centered</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Baselines Evaluated</span>
+            <strong class="stat-value">SVM &amp; KNN</strong>
+            <span class="stat-meta">Full test-set comparison</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Digit Recognition Section -->
+    <section id="recognize" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Interactive Inference</span>
+            <h2 class="section-title">Recognize Handwritten Numbers</h2>
+          </div>
+          <p class="section-subtitle">
+            Draw any number (1 to 6 digits) from left to right using your mouse or touchscreen.
+            Each digit is segmented, resized to 28×28 grayscale, and classified by the trained MLP.
+          </p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Canvas Panel -->
+          <div class="panel canvas-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3>Drawing Canvas</h3>
+                <span class="panel-badge">MNIST Format · Up to 6 Digits</span>
+              </div>
+              <div class="tool-toggle" role="group" aria-label="Drawing mode">
+                <button type="button" class="tool-btn active" id="drawToolBtn" title="Draw white strokes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                  Draw
+                </button>
+                <button type="button" class="tool-btn" id="eraseToolBtn" title="Erase strokes">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M7 21h10M5.5 13.5 14 5a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10.5 18.5a2 2 0 0 1-1.4.5H5.5a2 2 0 0 1-1.4-.6l-.6-.6a2 2 0 0 1 0-2.8l2-1.5Z" />
+                  </svg>
+                  Erase
+                </button>
+              </div>
+            </div>
+
+            <div class="canvas-stage-wrapper">
+              <div class="canvas-frame wide-canvas" id="canvasFrame">
+                <canvas
+                  id="digitCanvas"
+                  width="720"
+                  height="240"
+                  aria-label="Interactive multi-digit drawing canvas"
+                ></canvas>
+                <div class="canvas-guides" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="canvas-placeholder" id="canvasPlaceholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                  </svg>
+                  <span>Draw a 1 to 6 digit number (e.g. 42 or 2026)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="brush-controls">
+              <label for="brushSizeRange" class="brush-label">
+                <span>Stroke Width</span>
+                <strong id="brushSizeValue">14 px</strong>
+              </label>
+              <input
+                type="range"
+                id="brushSizeRange"
+                min="8"
+                max="24"
+                step="2"
+                value="14"
+              />
+            </div>
+
+            <div class="validation-alert hidden" id="canvasAlert" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4M12 16h.01" stroke-linecap="round" />
+              </svg>
+              <span id="canvasAlertText">Please draw a number before predicting.</span>
+            </div>
+
+            <div class="canvas-actions">
+              <button type="button" class="btn btn-ghost" id="undoBtn" title="Undo last stroke">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 7v6h6" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" stroke-linecap="round" />
+                </svg>
+                Undo
+              </button>
+              <button type="button" class="btn btn-secondary" id="clearBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Clear
+              </button>
+              <button type="button" class="btn btn-primary btn-predict" id="predictBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linejoin="round" />
+                </svg>
+                <span id="predictBtnLabel">Predict Number</span>
+              </button>
+            </div>
+            <p class="shortcut-hint">Shortcuts: <kbd>Enter</kbd> to predict · <kbd>C</kbd> to clear · Leave small gaps between digits</p>
+          </div>
+
+          <!-- Prediction Results Panel -->
+          <div class="panel results-panel" id="resultsPanel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3>Prediction Output</h3>
+                <span class="panel-badge" id="latencyBadge">Ready</span>
+              </div>
+              <span class="model-tag">Primary: MLP</span>
+            </div>
+
+            <div class="prediction-hero" id="predictionHero">
+              <div class="predicted-digit-box">
+                <span class="digit-caption">Predicted Number</span>
+                <div class="predicted-digit" id="predictedDigit">—</div>
+              </div>
+
+              <div class="confidence-block">
+                <div class="confidence-header">
+                  <span>Average Confidence</span>
+                  <strong class="confidence-pct" id="confidencePercent">0.00%</strong>
+                </div>
+                <div class="confidence-track">
+                  <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+                <p class="confidence-hint" id="predictionSummaryText">
+                  Draw 1 to 6 digits on the canvas and click <strong>Predict Number</strong> to run
+                  inference.
+                </p>
+              </div>
+            </div>
+
+            <!-- Segmented Digits Strip -->
+            <div class="segmented-digits-section">
+              <div class="prob-header">
+                <h4>Segmented 28×28 Inputs</h4>
+                <span class="prob-subtitle" id="segmentCountLabel">Click a digit to inspect probabilities</span>
+              </div>
+              <div class="segmented-digits-grid" id="segmentedDigitsStrip">
+                <div class="segmented-empty">No segmented digits yet</div>
+              </div>
+            </div>
+
+            <!-- Probability Distribution Chart -->
+            <div class="probabilities-section">
+              <div class="prob-header">
+                <h4 id="probChartTitle">Class Probability Distribution (Digits 0–9)</h4>
+                <span class="prob-subtitle">Softmax output probabilities</span>
+              </div>
+              <div class="prob-chart" id="probabilityChart" aria-live="polite">
+                <!-- Populated dynamically by script.js for digits 0-9 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Performance Section -->
+    <section id="performance" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Empirical Evaluation</span>
+            <h2 class="section-title">Model Performance &amp; Comparison</h2>
+          </div>
+          <p class="section-subtitle">
+            All metrics below are computed directly on the official 10,000-image MNIST test dataset
+            without synthetic inflation.
+          </p>
+        </div>
+
+        <div class="metrics-error-banner hidden" id="metricsErrorBanner" role="alert"></div>
+
+        <!-- Model KPI Cards -->
+        <div class="model-cards-grid" id="modelCardsGrid">
+          <div class="model-card featured">
+            <div class="model-card-top">
+              <div>
+                <span class="model-role">Primary Deep Learning Model</span>
+                <h3>MLP (Multi-Layer Perceptron)</h3>
+              </div>
+              <span class="accuracy-pill" id="mlpAccBadge">—</span>
+            </div>
+            <p class="model-desc" id="mlpDesc">Loading evaluation results...</p>
+            <div class="mini-metrics">
+              <div><span>Precision</span><strong id="mlpPrecision">—</strong></div>
+              <div><span>Recall</span><strong id="mlpRecall">—</strong></div>
+              <div><span>F1-Score</span><strong id="mlpF1">—</strong></div>
+            </div>
+          </div>
+
+          <div class="model-card">
+            <div class="model-card-top">
+              <div>
+                <span class="model-role">Baseline Comparison</span>
+                <h3>SVM (Support Vector Machine)</h3>
+              </div>
+              <span class="accuracy-pill secondary" id="svmAccBadge">—</span>
+            </div>
+            <p class="model-desc" id="svmDesc">Loading evaluation results...</p>
+            <div class="mini-metrics">
+              <div><span>Precision</span><strong id="svmPrecision">—</strong></div>
+              <div><span>Recall</span><strong id="svmRecall">—</strong></div>
+              <div><span>F1-Score</span><strong id="svmF1">—</strong></div>
+            </div>
+          </div>
+
+          <div class="model-card">
+            <div class="model-card-top">
+              <div>
+                <span class="model-role">Baseline Comparison</span>
+                <h3>KNN (K-Nearest Neighbors)</h3>
+              </div>
+              <span class="accuracy-pill secondary" id="knnAccBadge">—</span>
+            </div>
+            <p class="model-desc" id="knnDesc">Loading evaluation results...</p>
+            <div class="mini-metrics">
+              <div><span>Precision</span><strong id="knnPrecision">—</strong></div>
+              <div><span>Recall</span><strong id="knnRecall">—</strong></div>
+              <div><span>F1-Score</span><strong id="knnF1">—</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Comparison Chart + Confusion Matrix -->
+        <div class="eval-visuals-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3>Model Comparison Chart</h3>
+                <span class="panel-badge">Accuracy · Precision · Recall · F1</span>
+              </div>
+              <div class="view-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-cmp-view="interactive">Interactive</button>
+                <button type="button" class="tab-btn" data-cmp-view="matplotlib">Matplotlib Plot</button>
+              </div>
+            </div>
+
+            <div id="interactiveComparisonView" class="comparison-chart-container"></div>
+            <div id="matplotlibComparisonView" class="plot-image-container hidden">
+              <img
+                src="/results/model_comparison.png"
+                alt="Matplotlib model comparison bar chart"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="metrics-table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                    <th>Train Time</th>
+                  </tr>
+                </thead>
+                <tbody id="metricsTableBody">
+                  <tr>
+                    <td colspan="6" class="table-empty">Loading metrics...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h3>Confusion Matrix</h3>
+                <span class="panel-badge" id="cmSubtitle">MNIST 10-Class Test Matrix</span>
+              </div>
+              <div class="view-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-cm-model="mlp">MLP</button>
+                <button type="button" class="tab-btn" data-cm-model="svm">SVM</button>
+                <button type="button" class="tab-btn" data-cm-model="knn">KNN</button>
+                <button type="button" class="tab-btn" data-cm-model="png">PNG</button>
+              </div>
+            </div>
+
+            <div id="interactiveCmView" class="cm-container">
+              <div class="cm-axis-top">Predicted Digit</div>
+              <div class="cm-body">
+                <div class="cm-axis-left">True Digit</div>
+                <div class="cm-grid" id="confusionMatrixGrid"></div>
+              </div>
+              <div class="cm-tooltip" id="cmTooltip">Hover any cell to inspect exact test sample count</div>
+            </div>
+
+            <div id="pngCmView" class="plot-image-container hidden">
+              <img
+                src="/results/confusion_matrix.png"
+                alt="MLP confusion matrix plot"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Project Section -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Architecture &amp; Methodology</span>
+            <h2 class="section-title">About the Project</h2>
+          </div>
+          <p class="section-subtitle">
+            End-to-end automated handwritten digit recognition combining multi-digit segmentation,
+            deep learning classification, and classical ML benchmarking.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <div class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+              </svg>
+            </div>
+            <h3>Objective &amp; Problem Statement</h3>
+            <p>
+              Manual transcription and verification of handwritten digits across forms, checks, and
+              postal codes is slow and error-prone. This system automates digit recognition using
+              neural networks to classify user-drawn numbers (up to 6 digits) accurately and
+              instantaneously.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M7 8h10M7 12h10M7 16h6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Official MNIST Dataset</h3>
+            <p>
+              Trained and evaluated strictly on the official MNIST database loaded via TensorFlow/Keras:
+              <strong>60,000 training images</strong> and <strong>10,000 testing images</strong> of
+              28×28 grayscale handwritten digits across 10 balanced classes (0–9).
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 12h4l3-7 4 14 3-7h2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Prediction Pipeline</h3>
+            <p>
+              Canvas strokes are segmented left-to-right into up to 6 digits, cropped around each
+              bounding box, aspect-ratio scaled into 20×20, shifted by center of mass onto 28×28,
+              normalized to [0, 1], and batch-classified by the preloaded MLP.
+            </p>
+          </article>
+
+          <article class="about-card">
+            <div class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="5" cy="6" r="2" />
+                <circle cx="5" cy="18" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="19" cy="6" r="2" />
+                <circle cx="19" cy="18" r="2" />
+                <path d="M7 7l3 4M7 17l3-4M14 11l3-4M14 13l3 4" />
+              </svg>
+            </div>
+            <h3>Implemented Algorithms</h3>
+            <ul class="algo-list">
+              <li><strong>MLP:</strong> Fully connected neural network (768-384-192-10) trained with handwriting augmentation, BatchNorm &amp; Dropout.</li>
+              <li><strong>SVM:</strong> PCA-reduced Support Vector Machine with RBF kernel baseline.</li>
+              <li><strong>KNN:</strong> Distance-weighted K-Nearest Neighbors (k=3) baseline.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="tech-stack-bar">
+          <span class="tech-label">Technology Stack</span>
+          <div class="tech-pills">
+            <span>Python</span>
+            <span>TensorFlow / Keras</span>
+            <span>Scikit-learn</span>
+            <span>NumPy</span>
+            <span>SciPy</span>
+            <span>Matplotlib</span>
+            <span>Pillow</span>
+            <span>Flask</span>
+            <span>HTML5 Canvas</span>
+            <span>CSS3</span>
+            <span>Vanilla JS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Handwritten Digit Recognition Using Deep Learning · MNIST Dataset</span>
+      <span>MLP Neural Network + SVM &amp; KNN Benchmarks</span>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+</body>
+</html>
