@@ -76,14 +76,20 @@ def save_confusion_matrix_plot(
     output_path: Path,
     title: str = "MLP Confusion Matrix on MNIST Test Set (10,000 Images)",
 ) -> None:
-    """Generate and save a styled confusion matrix heatmap PNG."""
+    """Generate and save a high-contrast dark-themed confusion matrix heatmap PNG."""
+    from matplotlib.colors import LinearSegmentedColormap
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     fig, ax = plt.subplots(figsize=(9, 7.5), dpi=180)
     fig.patch.set_facecolor("#0f172a")
-    ax.set_facecolor("#0f172a")
+    ax.set_facecolor("#111827")
 
-    im = ax.imshow(cm, interpolation="nearest", cmap="Blues")
+    cmap = LinearSegmentedColormap.from_list(
+        "mnist_indigo_cyan",
+        ["#111827", "#1e293b", "#3730a3", "#4f46e5", "#0284c7", "#22d3ee"],
+    )
+    im = ax.imshow(cm, interpolation="nearest", cmap=cmap)
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cbar.ax.yaxis.set_tick_params(color="#cbd5e1", labelcolor="#cbd5e1")
     cbar.outline.set_edgecolor("#334155")
@@ -91,26 +97,42 @@ def save_confusion_matrix_plot(
     ticks = np.arange(10)
     ax.set_xticks(ticks)
     ax.set_yticks(ticks)
-    ax.set_xticklabels(ticks, color="#e2e8f0", fontsize=11)
-    ax.set_yticklabels(ticks, color="#e2e8f0", fontsize=11)
+    ax.set_xticklabels(ticks, color="#f8fafc", fontsize=11, fontweight="bold")
+    ax.set_yticklabels(ticks, color="#f8fafc", fontsize=11, fontweight="bold")
+
+    # Add subtle cell gridlines for visual separation
+    ax.set_xticks(np.arange(-0.5, 10, 1), minor=True)
+    ax.set_yticks(np.arange(-0.5, 10, 1), minor=True)
+    ax.grid(which="minor", color="#334155", linestyle="-", linewidth=0.8)
+    ax.tick_params(which="minor", bottom=False, left=False)
 
     ax.set_xlabel("Predicted Digit", color="#f8fafc", fontsize=12, fontweight="bold", labelpad=10)
     ax.set_ylabel("True Digit", color="#f8fafc", fontsize=12, fontweight="bold", labelpad=10)
     ax.set_title(title, color="#f8fafc", fontsize=13, fontweight="bold", pad=14)
 
-    thresh = cm.max() / 2.0 if cm.max() > 0 else 0
+    max_val = float(cm.max()) if cm.max() > 0 else 1.0
     for i in range(cm.shape[0]):
         for j in range(cm.shape[1]):
             val = int(cm[i, j])
+            norm_val = val / max_val
+            if norm_val > 0.62:
+                text_color = "#090d16"
+            elif i != j and val > 0:
+                text_color = "#fda4af"  # crisp soft rose for misclassifications
+            elif val == 0:
+                text_color = "#64748b"  # readable muted slate for zeros
+            else:
+                text_color = "#f8fafc"
+
             ax.text(
                 j,
                 i,
                 f"{val}",
                 ha="center",
                 va="center",
-                color="#0f172a" if val > thresh else "#e2e8f0",
+                color=text_color,
                 fontsize=9.5,
-                fontweight="bold" if i == j else "normal",
+                fontweight="bold" if (i == j or val > 0) else "normal",
             )
 
     for spine in ax.spines.values():
