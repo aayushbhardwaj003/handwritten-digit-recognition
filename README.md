@@ -176,9 +176,7 @@ handwritten-digit-recognition/
    python app.py
    ```
 
-6. **Open locally in your browser:**
-
-   Once the Flask server is running, open `http://127.0.0.1:5000` in your browser.
+   Then open the local server URL printed in your terminal (default port `5000`) in your web browser.
 
 ---
 
